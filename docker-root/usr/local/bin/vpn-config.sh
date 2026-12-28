@@ -49,6 +49,11 @@ case "$_VPN_TYPE" in
 			echo '
 			VPN_UI=$VPN_BIN/easyconn
 			vpn_ui() {
+				# 等 ECAgent 开始监听后再登录，否则 easyconn 会在一秒内重试完并误报登录失败
+				for i in $(seq 100); do
+					(: </dev/tcp/127.0.0.1/54530) 2>/dev/null && break
+					sleep 0.1
+				done
 				"$VPN_UI" login -t autologin
 				pidof -x svpnservice > /dev/null || bash -c "exec easyconn login $CLI_OPTS"
 				# # 重启一下 tinyproxy
